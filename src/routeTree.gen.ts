@@ -10,11 +10,19 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LangRouteImport } from './routes/$lang'
 import { Route as ShoalRouteImport } from './routes/shoal'
+import { Route as LangIndexRouteImport } from './routes/$lang/index'
+import { Route as LangShoalRouteImport } from './routes/$lang/shoal'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LangRoute = LangRouteImport.update({
+  id: '/$lang',
+  path: '/$lang',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShoalRoute = ShoalRouteImport.update({
@@ -22,30 +30,49 @@ const ShoalRoute = ShoalRouteImport.update({
   path: '/shoal',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LangIndexRoute = LangIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LangRoute,
+} as any)
+const LangShoalRoute = LangShoalRouteImport.update({
+  id: '/shoal',
+  path: '/shoal',
+  getParentRoute: () => LangRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$lang': typeof LangRouteWithChildren
   '/shoal': typeof ShoalRoute
+  '/$lang/shoal': typeof LangShoalRoute
+  '/$lang/': typeof LangIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/shoal': typeof ShoalRoute
+  '/$lang/shoal': typeof LangShoalRoute
+  '/$lang': typeof LangIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$lang': typeof LangRouteWithChildren
   '/shoal': typeof ShoalRoute
+  '/$lang/shoal': typeof LangShoalRoute
+  '/$lang/': typeof LangIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/shoal'
+  fullPaths: '/' | '/$lang' | '/shoal' | '/$lang/shoal' | '/$lang/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/shoal'
-  id: '__root__' | '/' | '/shoal'
+  to: '/' | '/shoal' | '/$lang/shoal' | '/$lang'
+  id: '__root__' | '/' | '/$lang' | '/shoal' | '/$lang/shoal' | '/$lang/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LangRoute: typeof LangRouteWithChildren
   ShoalRoute: typeof ShoalRoute
 }
 
@@ -58,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$lang': {
+      id: '/$lang'
+      path: '/$lang'
+      fullPath: '/$lang'
+      preLoaderRoute: typeof LangRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shoal': {
       id: '/shoal'
       path: '/shoal'
@@ -65,11 +99,38 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShoalRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$lang/': {
+      id: '/$lang/'
+      path: '/'
+      fullPath: '/$lang/'
+      preLoaderRoute: typeof LangIndexRouteImport
+      parentRoute: typeof LangRoute
+    }
+    '/$lang/shoal': {
+      id: '/$lang/shoal'
+      path: '/shoal'
+      fullPath: '/$lang/shoal'
+      preLoaderRoute: typeof LangShoalRouteImport
+      parentRoute: typeof LangRoute
+    }
   }
 }
 
+interface LangRouteChildren {
+  LangShoalRoute: typeof LangShoalRoute
+  LangIndexRoute: typeof LangIndexRoute
+}
+
+const LangRouteChildren: LangRouteChildren = {
+  LangShoalRoute: LangShoalRoute,
+  LangIndexRoute: LangIndexRoute,
+}
+
+const LangRouteWithChildren = LangRoute._addFileChildren(LangRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LangRoute: LangRouteWithChildren,
   ShoalRoute: ShoalRoute,
 }
 export const routeTree = rootRouteImport

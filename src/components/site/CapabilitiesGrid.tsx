@@ -1,63 +1,43 @@
 import { Reveal } from "./Reveal";
-
-const PIPELINE_STAGES = [
-  {
-    num: "01",
-    title: "Sensing",
-    body: "Cameras and sensors turn the physical environment into usable signals.",
-  },
-  {
-    num: "02",
-    title: "Embedded + Custom PCB",
-    body: "Custom hardware and board design bring power, timing, and interfaces under control.",
-  },
-  {
-    num: "03",
-    title: "Computer Vision",
-    body: "Perception models detect, track, and extract meaning in real time.",
-  },
-  {
-    num: "04",
-    title: "Edge AI / Decision",
-    body: "On-device intelligence turns perception into decisions with low latency.",
-  },
-  {
-    num: "05",
-    title: "Action / Deployment",
-    body: "Systems ship into the field and drive the physical outcome.",
-  },
-];
+import { useT } from "@/i18n";
 
 export function CapabilitiesGrid() {
+  const t = useT();
+  const PIPELINE_STAGES = t.home.capabilities.stages.map((stage, index) => ({
+    num: String(index + 1).padStart(2, "0"),
+    title: stage.title,
+    body: stage.body,
+  }));
+
   return (
     <section
       id="work"
       data-parallax-section
       className="relative z-[2] flex min-h-[70vh] items-center px-4 py-14 sm:px-6 md:min-h-screen md:justify-end md:px-12 md:py-20"
+      style={{ transform: "none" }}
     >
       <div
         data-parallax-block
         className="relative w-full max-w-full md:mr-[clamp(16px,4vw,64px)] md:max-w-[760px] lg:max-w-[920px] xl:max-w-[1040px]"
+        style={{ transform: "none" }}
       >
         <Reveal>
           <div className="mb-4 font-mono text-[10px] tracking-[1.5px] text-dim md:text-[12px] md:tracking-[2px]">
-            <span className="text-trace">01</span> / CAPABILITIES
+            <span className="text-trace">01</span> / {t.home.capabilities.eyebrow.split(" / ")[1]}
           </div>
           <h2 className="dot mb-4 max-w-[640px] text-[22px] leading-[1.35] md:mb-[22px] md:text-[32px] md:leading-[1.4]">
-            One pipeline for physical-world systems.
+            {t.home.capabilities.title1}
             <br />
-            Built from sensing to deployment.
+            {t.home.capabilities.title2}
           </h2>
           <p className="max-w-[560px] text-[14px] font-light leading-[1.7] text-dim md:text-[17px]">
-            DeepLow Lab builds systems for the physical world — combining embedded hardware,
-            computer vision, and edge AI into one working pipeline, not separate disconnected
-            services.
+            {t.home.capabilities.body}
           </p>
         </Reveal>
 
         <div className="mt-8 md:mt-14">
           <Reveal>
-            <div data-parallax-card className="relative border border-line bg-panel p-4 md:p-6">
+            <div data-parallax-card className="relative border border-line bg-panel p-4 md:p-6" style={{ transform: "none" }}>
               <div className="hidden md:block">
                 <div className="pointer-events-none absolute left-6 right-6 top-[74px] h-px bg-line lg:left-8 lg:right-8" />
               </div>

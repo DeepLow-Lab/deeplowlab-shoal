@@ -1,15 +1,21 @@
 import { Github, Instagram, Linkedin, Mail, Twitter } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { useT } from "@/i18n";
+import { getLocalizedPathname } from "@/i18n/detect";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 const SOCIALS = [
-  { label: "GitHub", href: "https://github.com/DeepLow-Lab", Icon: Github },
-  { label: "LinkedIn", href: "https://linkedin.com", Icon: Linkedin },
-  { label: "X", href: "https://x.com", Icon: Twitter },
-  { label: "Instagram", href: "https://instagram.com", Icon: Instagram },
-  { label: "Email", href: "mailto:deeplowlab@gmail.com", Icon: Mail },
+  { key: "github", href: "https://github.com/DeepLow-Lab", Icon: Github },
+  { key: "linkedin", href: "https://linkedin.com", Icon: Linkedin },
+  { key: "x", href: "https://x.com", Icon: Twitter },
+  { key: "instagram", href: "https://instagram.com", Icon: Instagram },
+  { key: "email", href: "mailto:deeplowlab@gmail.com", Icon: Mail },
 ];
 
 export function Footer() {
+  const t = useT();
+  const locale = useLocale();
+
   return (
     <footer
       id="contact"
@@ -21,55 +27,54 @@ export function Footer() {
             DEEPLOW<span className="text-dim">_LAB</span>
           </div>
           <p className="mt-4 max-w-[280px] font-sans text-[13px] font-light leading-[1.7] text-dim">
-            Building from the silicon up. Embedded hardware, perception and edge AI — plus web
-            work through Shoal.
+            {t.footer.blurb}
           </p>
         </div>
 
         <div>
-          <div className="mb-4 tracking-[2px] text-dim">/ NAVIGATE</div>
+          <div className="mb-4 tracking-[2px] text-dim">{t.footer.navigate}</div>
           <ul className="space-y-2">
             <li>
               <a href="#work" className="transition-colors hover:text-signal">
-                CORE
+                {t.nav.homeLinks.core}
               </a>
             </li>
             <li>
               <a href="#shoal" className="transition-colors hover:text-signal">
-                SHOAL
+                {t.nav.homeLinks.shoal}
               </a>
             </li>
             <li>
-              <Link to="/shoal" className="transition-colors hover:text-surface">
-                SHOAL / PRICING
+              <Link to={getLocalizedPathname("/shoal", locale)} className="transition-colors hover:text-surface">
+                {t.footer.shoalLink}
               </Link>
             </li>
           </ul>
         </div>
 
         <div>
-          <div className="mb-4 tracking-[2px] text-dim">/ SIGNAL OUT</div>
+          <div className="mb-4 tracking-[2px] text-dim">{t.footer.signalOut}</div>
           <div className="flex gap-2">
-            {SOCIALS.map(({ label, href, Icon }) => (
+            {SOCIALS.map(({ key, href, Icon }) => (
               <a
-                key={label}
+                key={key}
                 href={href}
                 target="_blank"
                 rel="noreferrer noopener"
-                aria-label={label}
+                aria-label={t.footer.socials[key as keyof typeof t.footer.socials]}
                 className="flex h-9 w-9 items-center justify-center border border-line text-dim transition-colors hover:border-trace hover:text-trace"
               >
                 <Icon className="h-4 w-4" strokeWidth={1.5} />
               </a>
             ))}
           </div>
-          <div className="mt-5 tracking-[1px]">PORT-AU-PRINCE, HT</div>
+          <div className="mt-5 tracking-[1px]">{t.footer.city}</div>
         </div>
       </div>
 
       <div className="mt-10 flex flex-col gap-2 border-t border-line pt-6 md:flex-row md:items-center md:justify-between">
-        <div>© 2026 DEEPLOW LAB — PORT-AU-PRINCE, HT</div>
-        <div>CORE + SHOAL</div>
+        <div>{t.footer.copyright}</div>
+        <div>{t.footer.footerTag}</div>
       </div>
     </footer>
   );

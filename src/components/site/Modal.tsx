@@ -2,6 +2,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { useT } from "@/i18n";
+
 /** Accessible, escape-dismissible modal used by every inquiry/placeholder dialog. */
 export function Modal({
   open,
@@ -17,6 +19,7 @@ export function Modal({
   children: ReactNode;
 }) {
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const t = useT();
 
   useEffect(() => {
     if (!open) return;
@@ -65,7 +68,7 @@ export function Modal({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close dialog"
+                aria-label={t.modals.closeAriaLabel}
                 className="text-dim transition-colors hover:text-signal"
               >
                 <X className="h-4 w-4" />

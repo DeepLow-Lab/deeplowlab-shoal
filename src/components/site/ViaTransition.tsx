@@ -1,10 +1,12 @@
 import { usePcbTraceContext } from "@/components/pcb/PcbTraceProvider";
+import { useT } from "@/i18n";
 
 /**
  * The fork point of the trace. usePcbTrace measures this element's real DOM
  * position to place the branch — do not replace with a percentage estimate.
  */
 export function ViaTransition() {
+  const t = useT();
   const { viaRef } = usePcbTraceContext();
 
   return (
@@ -17,7 +19,7 @@ export function ViaTransition() {
         style={{ background: "var(--surface)", boxShadow: "0 0 20px var(--surface)" }}
       />
       <div className="font-mono text-[9px] tracking-[2px] text-dim md:text-[11px] md:tracking-[3px]">
-        SIGNAL ROUTED TO SURFACE
+        {t.home.viaTransition.label}
       </div>
     </div>
   );

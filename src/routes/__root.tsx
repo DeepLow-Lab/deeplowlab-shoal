@@ -4,13 +4,21 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { BootSequence, BOOT_SESSION_KEY } from "@/components/site/BootSequence";
+import { Nav } from "@/components/site/Nav";
+import { PcbTraceProvider } from "@/components/pcb/PcbTraceProvider";
+import { PcbTraceLayer } from "@/components/pcb/PcbTraceLayer";
+import { LocaleProvider } from "@/i18n/LocaleProvider";
+import { DEFAULT_LOCALE, getLocaleFromPathname } from "@/i18n/detect";
+import { en, fr } from "@/i18n";
 
 const SITE_URL = "https://deeplowlab.tech";
 const SITE_NAME = "DeepLow Lab";
@@ -134,6 +142,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const locale = getLocaleFromPathname(pathname) ?? DEFAULT_LOCALE;
+
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -168,7 +179,7 @@ function RootShell({ children }: { children: ReactNode }) {
   };
 
   return (
-    <html lang="en">
+    <html lang={locale}>
       <head>
         <HeadContent />
         <script
@@ -189,12 +200,55 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const isShoalPage = pathname.endsWith("/shoal");
+  const locale = getLocaleFromPathname(pathname) ?? DEFAULT_LOCALE;
+  const t = locale === "fr" ? fr : en;
+  const [booting, setBooting] = useState(false);
+  const [navRevealed, setNavRevealed] = useState(true);
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => {
+    if (isShoalPage) {
+      setBooting(false);
+      setNavRevealed(true);
+      return;
+    }
+
+    if (sessionStorage.getItem(BOOT_SESSION_KEY)) return;
+    setBooting(true);
+    setNavRevealed(false);
+  }, [isShoalPage]);
+
+  const finishBoot = useCallback(() => {
+    setBooting(false);
+    setNavRevealed(true);
+  }, []);
+
+  const navLinks = isShoalPage
+    ? [
+        { label: t.nav.shoalLinks.home, href: "/", to: `/${locale}` },
+        { label: t.nav.shoalLinks.pricing, href: "#pricing" },
+        { label: t.nav.shoalLinks.contact, href: "#contact" },
+      ]
+    : [
+        { label: t.nav.homeLinks.core, href: "#work" },
+        { label: t.nav.homeLinks.shoal, href: "#shoal" },
+        { label: t.nav.homeLinks.contact, href: "#contact" },
+      ];
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <LocaleProvider locale={locale}>
+        <PcbTraceProvider parallax={!isShoalPage}>
+          <div className="relative min-h-screen bg-void">
+            {!isShoalPage && booting && <BootSequence onDone={finishBoot} />}
+            <PcbTraceLayer intensity={isShoalPage ? 0.45 : 1} />
+            <Nav revealed={isShoalPage ? true : navRevealed} links={navLinks} />
+            <Outlet />
+          </div>
+        </PcbTraceProvider>
+      </LocaleProvider>
     </QueryClientProvider>
   );
 }

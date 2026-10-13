@@ -1,6 +1,9 @@
 import { useState, type FormEvent } from "react";
 import emailjs from "@emailjs/browser";
 
+import { useT } from "@/i18n";
+import { useLocale } from "@/i18n/LocaleProvider";
+
 /* ------------------------------------------------------------------
  * EMAILJS PLACEHOLDERS — replace these three with your real values.
  * Dashboard: emailjs.com -> Email Services / Email Templates / Account.
@@ -25,6 +28,8 @@ export function InquiryForm({
 }) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [message, setMessage] = useState("");
+  const t = useT();
+  const locale = useLocale();
 
   const accentColor = accent === "trace" ? "var(--trace)" : "var(--surface)";
 
@@ -35,11 +40,7 @@ export function InquiryForm({
 
     if (!sendEmail || !isConfigured()) {
       setStatus("sent");
-      setMessage(
-        sendEmail
-          ? "Form captured locally — EmailJS credentials are still placeholders."
-          : "Received. This form is a placeholder and isn't wired to email yet.",
-      );
+      setMessage(sendEmail ? t.inquiry.messages.localQueued : t.inquiry.messages.placeholder);
       form.reset();
       onSent?.();
       return;
@@ -55,16 +56,17 @@ export function InquiryForm({
           reply_to: String(data.get("email") ?? ""),
           project_type: String(data.get("project_type") ?? ""),
           message: String(data.get("description") ?? ""),
+          site_language: locale,
         },
         { publicKey: SHOAL_EMAILJS_PUBLIC_KEY },
       );
       setStatus("sent");
-      setMessage("Sent. We'll get back to you shortly.");
+      setMessage(t.inquiry.messages.sent);
       form.reset();
       onSent?.();
     } catch {
       setStatus("error");
-      setMessage("Could not send right now. Try again or email us directly.");
+      setMessage(t.inquiry.messages.error);
     }
   }
 
@@ -72,14 +74,21 @@ export function InquiryForm({
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
         <label htmlFor="inq-name" className="mb-1.5 block font-mono text-[11px] text-dim">
-          NAME
+          {t.inquiry.labels.name}
         </label>
-        <input id="inq-name" name="name" required className="field-input" autoComplete="name" />
+        <input
+          id="inq-name"
+          name="name"
+          required
+          className="field-input"
+          autoComplete="name"
+          placeholder={t.inquiry.placeholders.name}
+        />
       </div>
 
       <div>
         <label htmlFor="inq-email" className="mb-1.5 block font-mono text-[11px] text-dim">
-          EMAIL
+          {t.inquiry.labels.email}
         </label>
         <input
           id="inq-email"
@@ -88,13 +97,14 @@ export function InquiryForm({
           required
           className="field-input"
           autoComplete="email"
+          placeholder={t.inquiry.placeholders.email}
         />
       </div>
 
       {projectType !== undefined && (
         <div>
           <label htmlFor="inq-type" className="mb-1.5 block font-mono text-[11px] text-dim">
-            PROJECT TYPE
+            {t.inquiry.labels.projectType}
           </label>
           <input
             id="inq-type"
@@ -102,15 +112,23 @@ export function InquiryForm({
             defaultValue={projectType}
             key={projectType}
             className="field-input"
+            placeholder={t.inquiry.placeholders.projectType}
           />
         </div>
       )}
 
       <div>
         <label htmlFor="inq-desc" className="mb-1.5 block font-mono text-[11px] text-dim">
-          PROJECT DESCRIPTION
+          {t.inquiry.labels.description}
         </label>
-        <textarea id="inq-desc" name="description" rows={5} required className="field-input" />
+        <textarea
+          id="inq-desc"
+          name="description"
+          rows={5}
+          required
+          className="field-input"
+          placeholder={t.inquiry.placeholders.description}
+        />
       </div>
 
       <button
@@ -118,7 +136,7 @@ export function InquiryForm({
         disabled={status === "sending"}
         className={accent === "trace" ? "btn-trace w-full" : "btn-surface w-full"}
       >
-        {status === "sending" ? "SENDING…" : "SUBMIT"}
+        {status === "sending" ? t.inquiry.buttons.sending : t.inquiry.buttons.submit}
       </button>
 
       {message && (
