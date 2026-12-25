@@ -26,7 +26,9 @@ This project runs on **[TanStack Start](https://tanstack.com/start)** (React 19 
 - **TanStack Start** — React 19 + Vite + TypeScript
 - **Tailwind CSS v4** — theme/design tokens configured in CSS (no `tailwind.config.ts`; lives in `src/styles.css`)
 - **Framer Motion** — boot sequence and scroll-reveal animations
-- **EmailJS** — client-side form handling for project inquiries (no backend required currently)
+- **Supabase Edge Function** — stores inquiry leads after Turnstile verification and rate limiting
+- **EmailJS** — sends inquiry notification emails after Supabase accepts the lead
+- **Cloudflare Turnstile** — verifies public inquiry form submissions
 - **Fonts** — loaded from Google Fonts via a `<link>` tag in `__root.tsx`:
   - [Silkscreen](https://fonts.google.com/specimen/Silkscreen) — headlines, wordmarks, and numeric labels only
   - [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) — body copy
@@ -49,12 +51,15 @@ Open [http://localhost:3000](http://localhost:3000) (or the port shown in your t
 
 ### Environment Variables
 
-This project uses EmailJS for the contact/inquiry forms. Create a `.env.local` file with:
+Copy `.env.example` to `.env.local` for local builds, and set the same public
+build variables in the deployment provider:
 
-```VITE_EMAILJS_SERVICE_ID=your_service_id
-VITE_EMAILJS_TEMPLATE_ID=your_template_id
-VITE_EMAILJS_PUBLIC_KEY=your_public_key
-```
+- `VITE_SUPABASE_URL` — Supabase project URL
+- `VITE_SUPABASE_ANON_KEY` — Supabase anon or publishable key (never the service-role key)
+- `VITE_TURNSTILE_SITE_KEY` — public Turnstile site key for `deeplowlab.tech` and `www.deeplowlab.tech`
+
+The Turnstile widget uses the action `submit_lead`. Its secret key and the
+`LEAD_RATE_LIMIT_HMAC_KEY` belong only in Supabase Edge Function secrets.
 
 ---
 

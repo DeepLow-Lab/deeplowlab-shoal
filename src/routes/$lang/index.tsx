@@ -87,7 +87,7 @@ function Home() {
 
       <Modal open={startOpen} onClose={() => setStartOpen(false)} title={t.home.startModal.title}>
         <p className="mb-5 text-[13px] font-light leading-[1.6] text-dim">{t.home.startModal.body}</p>
-        <InquiryForm sendEmail={true} />
+        <InquiryForm division="core" sendEmail={true} />
       </Modal>
     </>
   );

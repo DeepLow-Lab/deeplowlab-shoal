@@ -184,7 +184,7 @@ function ShoalPage() {
         accent="surface"
       >
         <p className="mb-5 text-[13px] font-light leading-[1.6] text-dim">{t.shoalPage.inquiry.body}</p>
-        <InquiryForm accent="surface" projectType={selected ?? ""} />
+        <InquiryForm accent="surface" division="shoal" projectType={selected ?? ""} />
       </Modal>
 
       <Modal

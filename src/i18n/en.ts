@@ -180,10 +180,15 @@ export const en = {
       sending: "SENDING…",
     },
     messages: {
-      localQueued: "Form captured locally — EmailJS credentials are still placeholders.",
-      placeholder: "Received. This form is a placeholder and isn't wired to email yet.",
       sent: "Sent. We'll get back to you shortly.",
       error: "Could not send right now. Try again or email us directly.",
+      configurationError: "The inquiry form is not configured. Please try again later.",
+      captchaRequired: "Complete the security check before submitting.",
+      captchaUnavailable: "The security check could not load. Refresh the page and try again.",
+      invalidProjectType: "Choose Surface, Systems, Automation, Custom, or RD.",
+      rateLimited: "Too many requests. Please wait 15 minutes before trying again.",
+      notificationError:
+        "Your request was received, but our email notification failed. Please do not submit again.",
     },
   },
   footer: {
@@ -208,4 +213,12 @@ export const en = {
   },
 } as const;
 
-export type Translation = typeof en;
+type WidenStrings<T> = T extends string
+  ? string
+  : T extends readonly (infer Item)[]
+    ? readonly WidenStrings<Item>[]
+    : T extends object
+      ? { [Key in keyof T]: WidenStrings<T[Key]> }
+      : T;
+
+export type Translation = WidenStrings<typeof en>;

@@ -183,10 +183,16 @@ export const fr = {
       sending: "ENVOI…",
     },
     messages: {
-      localQueued: "Formulaire enregistré localement — les identifiants EmailJS sont encore des placeholders.",
-      placeholder: "Reçu. Ce formulaire est un placeholder et n'est pas encore relié à l'e-mail.",
       sent: "Envoyé. Nous reviendrons vers vous rapidement.",
       error: "Impossible d'envoyer pour le moment. Réessayez ou écrivez-nous directement.",
+      configurationError: "Le formulaire n'est pas configuré. Veuillez réessayer plus tard.",
+      captchaRequired: "Terminez la vérification de sécurité avant l'envoi.",
+      captchaUnavailable:
+        "La vérification de sécurité n'a pas pu se charger. Actualisez la page et réessayez.",
+      invalidProjectType: "Choisissez Surface, Systems, Automation, Custom ou RD.",
+      rateLimited: "Trop de demandes. Veuillez attendre 15 minutes avant de réessayer.",
+      notificationError:
+        "Votre demande a été reçue, mais l'e-mail de notification a échoué. Ne la soumettez pas à nouveau.",
     },
   },
   footer: {
