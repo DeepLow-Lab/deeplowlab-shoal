@@ -13,8 +13,15 @@ export function BootSequence({ onDone }: { onDone: () => void }) {
   const logoRef = useRef<HTMLDivElement | null>(null);
   const [flip, setFlip] = useState<{ x: number; y: number; scale: number } | null>(null);
   const [hidden, setHidden] = useState(false);
+  const [newYear, setNewYear] = useState(false);
 
   useEffect(() => {
+    const now = new Date();
+    setNewYear(
+      (now.getMonth() === 11 && now.getDate() === 31) ||
+        (now.getMonth() === 0 && now.getDate() === 1),
+    );
+
     const typeTime = WORD.length * STEP * 1000 + 350;
 
     const t1 = window.setTimeout(() => {
@@ -47,6 +54,33 @@ export function BootSequence({ onDone }: { onDone: () => void }) {
       transition={{ duration: 0.5 }}
       style={{ pointerEvents: hidden ? "none" : "auto", visibility: hidden ? "hidden" : "visible" }}
     >
+      {newYear && (
+        <motion.div
+          className="absolute top-[22%] flex flex-col items-center gap-3 px-4 text-center"
+          initial={{ opacity: 0, y: -14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+        >
+          <span className="font-mono text-xs tracking-[0.4em] text-trace">
+            A NEW SIGNAL IS RISING
+          </span>
+          <motion.span
+            className="dot text-2xl text-signal sm:text-4xl"
+            animate={{
+              textShadow: ["0 0 0px #39d98a", "0 0 18px #39d98a", "0 0 0px #39d98a"],
+            }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+          >
+            HAPPY NEW YEAR
+          </motion.span>
+          <motion.span
+            className="h-px w-24 bg-trace"
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ delay: 0.25, duration: 0.8, ease: "easeOut" }}
+          />
+        </motion.div>
+      )}
       <motion.div
         ref={logoRef}
         className="dot relative flex"

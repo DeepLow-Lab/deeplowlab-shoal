@@ -13,6 +13,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { BootSequence, BOOT_SESSION_KEY } from "@/components/site/BootSequence";
+import { NewYearEffects } from "@/components/site/NewYearEffects";
 import { Nav } from "@/components/site/Nav";
 import { PcbTraceProvider } from "@/components/pcb/PcbTraceProvider";
 import { PcbTraceLayer } from "@/components/pcb/PcbTraceLayer";
@@ -243,6 +244,7 @@ function RootComponent() {
         <PcbTraceProvider parallax={!isShoalPage}>
           <div className="relative min-h-screen bg-void">
             {!isShoalPage && booting && <BootSequence onDone={finishBoot} />}
+            <NewYearEffects />
             <PcbTraceLayer intensity={isShoalPage ? 0.45 : 1} />
             <Nav revealed={isShoalPage ? true : navRevealed} links={navLinks} />
             <Outlet />
